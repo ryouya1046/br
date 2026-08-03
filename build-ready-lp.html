@@ -1,0 +1,1445 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="Build Readyは、土地の買付前に確認すべき開発リスク、未確認事項、確認先、質問内容を優先度付きで整理する、デベロッパー向けの仕入れ判断支援サービスです。" />
+  <meta name="theme-color" content="#0B1F3A" />
+  <title>Build Ready｜土地の仕入れ判断に、速さと確度を。</title>
+  <style>
+    :root {
+      --navy: #0b1f3a;
+      --navy-2: #14345f;
+      --blue: #2563eb;
+      --blue-2: #3b82f6;
+      --blue-soft: #eaf2ff;
+      --cyan-soft: #edf9ff;
+      --ink: #182033;
+      --muted: #667085;
+      --line: #dfe6ef;
+      --bg: #f7f9fc;
+      --white: #ffffff;
+      --success: #0f9f6e;
+      --warning: #dc8c00;
+      --danger: #d92d20;
+      --shadow: 0 18px 55px rgba(11, 31, 58, 0.12);
+      --shadow-soft: 0 10px 30px rgba(11, 31, 58, 0.08);
+      --radius-lg: 28px;
+      --radius-md: 18px;
+      --radius-sm: 12px;
+      --max: 1180px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Kaku Gothic ProN", "Hiragino Sans", "Yu Gothic", "Meiryo", sans-serif;
+      color: var(--ink);
+      background: var(--white);
+      line-height: 1.75;
+      letter-spacing: 0.01em;
+    }
+    img, svg { display: block; max-width: 100%; }
+    a { color: inherit; text-decoration: none; }
+    button, input, textarea, select { font: inherit; }
+    button { cursor: pointer; }
+
+    .container {
+      width: min(calc(100% - 40px), var(--max));
+      margin: 0 auto;
+    }
+
+    .section {
+      padding: 112px 0;
+      position: relative;
+    }
+    .section.alt { background: var(--bg); }
+    .section.dark {
+      color: var(--white);
+      background:
+        radial-gradient(circle at 10% 10%, rgba(59,130,246,.28), transparent 35%),
+        linear-gradient(135deg, #07182f 0%, #0d2a50 100%);
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--blue);
+      font-size: 0.86rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    .eyebrow::before {
+      content: "";
+      width: 24px;
+      height: 2px;
+      background: currentColor;
+      border-radius: 99px;
+    }
+    .section-title {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(2rem, 4vw, 3.35rem);
+      line-height: 1.24;
+      letter-spacing: -0.03em;
+    }
+    .section-lead {
+      max-width: 760px;
+      margin: 24px auto 0;
+      color: var(--muted);
+      font-size: 1.05rem;
+    }
+    .section-head { text-align: center; margin-bottom: 58px; }
+    .dark .section-title, .dark .section-lead { color: var(--white); }
+    .dark .section-lead { opacity: .78; }
+
+    .header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(255,255,255,.9);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid rgba(223,230,239,.85);
+    }
+    .nav {
+      min-height: 74px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .logo {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 900;
+      color: var(--navy);
+      letter-spacing: -0.03em;
+      font-size: 1.15rem;
+      white-space: nowrap;
+    }
+    .logo-mark {
+      width: 34px;
+      aspect-ratio: 1;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--navy) 0 45%, var(--blue) 45% 100%);
+      position: relative;
+      box-shadow: 0 8px 18px rgba(37,99,235,.24);
+    }
+    .logo-mark::after {
+      content: "";
+      position: absolute;
+      inset: 8px;
+      border: 2px solid rgba(255,255,255,.94);
+      border-top-width: 5px;
+      transform: skewY(-7deg);
+      border-radius: 2px;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 25px;
+      color: #475467;
+      font-size: .92rem;
+      font-weight: 700;
+    }
+    .nav-links a:hover { color: var(--blue); }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      min-height: 52px;
+      padding: 0 24px;
+      border-radius: 13px;
+      border: 1px solid transparent;
+      font-weight: 800;
+      transition: transform .2s ease, box-shadow .2s ease, background .2s ease;
+    }
+    .btn:hover { transform: translateY(-2px); }
+    .btn-primary {
+      color: var(--white);
+      background: linear-gradient(135deg, var(--blue), var(--blue-2));
+      box-shadow: 0 12px 26px rgba(37,99,235,.24);
+    }
+    .btn-primary:hover { box-shadow: 0 16px 32px rgba(37,99,235,.32); }
+    .btn-secondary {
+      color: var(--navy);
+      background: var(--white);
+      border-color: var(--line);
+    }
+    .btn-sm { min-height: 44px; padding: 0 18px; font-size: .9rem; }
+
+    .hero {
+      overflow: hidden;
+      padding: 92px 0 86px;
+      background:
+        radial-gradient(circle at 85% 10%, rgba(37,99,235,.13), transparent 33%),
+        linear-gradient(180deg, #ffffff 0%, #f6f9ff 100%);
+    }
+    .hero::before {
+      content: "";
+      position: absolute;
+      width: 540px;
+      height: 540px;
+      border-radius: 50%;
+      border: 1px solid rgba(37,99,235,.12);
+      right: -190px;
+      top: -100px;
+      box-shadow: inset 0 0 0 70px rgba(37,99,235,.03), inset 0 0 0 140px rgba(37,99,235,.025);
+      pointer-events: none;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.02fr .98fr;
+      align-items: center;
+      gap: 62px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 8px 13px;
+      border: 1px solid #cfe0ff;
+      background: rgba(255,255,255,.92);
+      color: var(--blue);
+      border-radius: 999px;
+      font-size: .84rem;
+      font-weight: 800;
+      margin-bottom: 23px;
+    }
+    .hero-badge span {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--blue);
+      box-shadow: 0 0 0 5px rgba(37,99,235,.1);
+    }
+    .hero h1 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(2.65rem, 5.5vw, 4.75rem);
+      line-height: 1.12;
+      letter-spacing: -0.055em;
+    }
+    .hero h1 strong {
+      color: var(--blue);
+      font-weight: 900;
+    }
+    .hero-copy {
+      margin: 26px 0 0;
+      color: #46536a;
+      font-size: 1.08rem;
+      max-width: 650px;
+    }
+    .hero-benefit {
+      margin: 16px 0 0;
+      color: var(--navy);
+      font-weight: 800;
+    }
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 32px;
+    }
+    .hero-note {
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      margin-top: 18px;
+      color: var(--muted);
+      font-size: .86rem;
+    }
+    .hero-note svg { flex: 0 0 auto; margin-top: 3px; }
+
+    .product-shell {
+      position: relative;
+      padding: 14px;
+      border-radius: 28px;
+      background: linear-gradient(145deg, rgba(255,255,255,.98), rgba(235,242,255,.92));
+      border: 1px solid rgba(188,208,244,.95);
+      box-shadow: var(--shadow);
+    }
+    .product-shell::before,
+    .product-shell::after {
+      content: "";
+      position: absolute;
+      z-index: -1;
+      border-radius: 30px;
+      background: linear-gradient(135deg, rgba(37,99,235,.24), rgba(11,31,58,.04));
+    }
+    .product-shell::before { inset: 42px -18px -22px 34px; }
+    .product-shell::after { width: 150px; height: 150px; right: -34px; top: -34px; filter: blur(18px); opacity: .35; }
+    .browser-bar {
+      height: 40px;
+      border-radius: 16px 16px 0 0;
+      background: #f5f7fb;
+      border: 1px solid #e5ebf3;
+      border-bottom: none;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      padding: 0 14px;
+    }
+    .browser-dot { width: 9px; height: 9px; border-radius: 50%; background: #cad3e2; }
+    .browser-address {
+      height: 20px;
+      flex: 1;
+      max-width: 210px;
+      margin-left: 8px;
+      border-radius: 999px;
+      background: #fff;
+      border: 1px solid #e2e8f0;
+    }
+    .app {
+      border: 1px solid #e5ebf3;
+      background: #fff;
+      border-radius: 0 0 18px 18px;
+      overflow: hidden;
+    }
+    .app-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 17px 18px;
+      border-bottom: 1px solid #edf1f6;
+    }
+    .app-title { font-size: .96rem; font-weight: 900; color: var(--navy); }
+    .app-meta { color: var(--muted); font-size: .72rem; }
+    .status-pill {
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: #fff5dc;
+      color: #9a6700;
+      font-size: .69rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+    .app-body { display: grid; grid-template-columns: 142px 1fr; min-height: 410px; }
+    .sidebar { background: #0c2443; color: #fff; padding: 18px 12px; }
+    .side-item {
+      padding: 9px 10px;
+      border-radius: 8px;
+      font-size: .68rem;
+      color: rgba(255,255,255,.68);
+      margin-bottom: 5px;
+    }
+    .side-item.active { background: rgba(59,130,246,.28); color: #fff; font-weight: 800; }
+    .dashboard { padding: 16px; background: #f7f9fc; }
+    .summary-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 9px; }
+    .mini-card {
+      padding: 12px;
+      border-radius: 10px;
+      border: 1px solid #e3eaf3;
+      background: #fff;
+    }
+    .mini-label { color: var(--muted); font-size: .58rem; }
+    .mini-value { margin-top: 4px; color: var(--navy); font-size: .9rem; font-weight: 900; }
+    .risk-list { margin-top: 11px; display: grid; gap: 8px; }
+    .risk-item {
+      display: grid;
+      grid-template-columns: 8px 1fr auto;
+      gap: 9px;
+      align-items: start;
+      padding: 10px;
+      border: 1px solid #e5ebf3;
+      background: #fff;
+      border-radius: 9px;
+    }
+    .risk-dot { width: 8px; height: 8px; border-radius: 50%; margin-top: 5px; }
+    .risk-dot.red { background: var(--danger); }
+    .risk-dot.orange { background: var(--warning); }
+    .risk-dot.green { background: var(--success); }
+    .risk-name { color: var(--navy); font-size: .65rem; font-weight: 900; }
+    .risk-desc { margin-top: 2px; color: var(--muted); font-size: .55rem; line-height: 1.45; }
+    .risk-tag { padding: 3px 6px; border-radius: 999px; background: #f1f5f9; color: #475467; font-size: .5rem; font-weight: 800; }
+    .question-box {
+      margin-top: 11px;
+      padding: 11px;
+      border: 1px solid #d6e4ff;
+      border-radius: 10px;
+      background: #eef5ff;
+    }
+    .question-box b { display: block; color: var(--blue); font-size: .6rem; }
+    .question-box p { margin: 3px 0 0; color: #445069; font-size: .55rem; line-height: 1.5; }
+
+    .trustbar {
+      border-top: 1px solid #e7ecf3;
+      border-bottom: 1px solid #e7ecf3;
+      background: #fff;
+    }
+    .trustbar-inner {
+      min-height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 34px;
+      flex-wrap: wrap;
+      color: #58657a;
+      font-size: .9rem;
+      font-weight: 700;
+    }
+    .trust-item { display: flex; align-items: center; gap: 9px; }
+    .trust-icon {
+      width: 30px;
+      height: 30px;
+      border-radius: 9px;
+      display: grid;
+      place-items: center;
+      background: var(--blue-soft);
+      color: var(--blue);
+    }
+
+    .audience-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 18px; }
+    .audience-card {
+      padding: 28px;
+      background: #fff;
+      border: 1px solid var(--line);
+      border-radius: var(--radius-md);
+      box-shadow: var(--shadow-soft);
+      transition: transform .2s ease, border-color .2s ease;
+    }
+    .audience-card:hover { transform: translateY(-4px); border-color: #bcd1f6; }
+    .icon-box {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: linear-gradient(135deg, #edf4ff, #dfeaff);
+      color: var(--blue);
+      margin-bottom: 18px;
+    }
+    .audience-card h3 { margin: 0; color: var(--navy); font-size: 1.08rem; }
+    .audience-card p { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
+
+    .problem-layout {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 54px;
+      align-items: center;
+    }
+    .problem-copy h2 {
+      margin: 0;
+      color: var(--navy);
+      font-size: clamp(2rem, 4vw, 3.2rem);
+      line-height: 1.28;
+      letter-spacing: -0.04em;
+    }
+    .problem-copy p { color: var(--muted); margin: 22px 0 0; }
+    .tradeoff {
+      position: relative;
+      padding: 34px;
+      border-radius: 26px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+    .tradeoff-line {
+      position: absolute;
+      left: 50%;
+      top: 58px;
+      bottom: 58px;
+      width: 2px;
+      background: linear-gradient(var(--blue), #c8d8f4);
+      transform: translateX(-50%);
+    }
+    .tradeoff-center {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      transform: translate(-50%, -50%);
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      color: #fff;
+      background: var(--navy);
+      font-weight: 900;
+      text-align: center;
+      font-size: .82rem;
+      border: 8px solid #fff;
+      box-shadow: 0 10px 24px rgba(11,31,58,.18);
+    }
+    .tradeoff-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 84px; }
+    .tradeoff-side { text-align: center; }
+    .tradeoff-side h3 { margin: 0; color: var(--navy); font-size: 1.25rem; }
+    .tradeoff-side p { margin: 10px 0 0; color: var(--muted); font-size: .9rem; }
+    .tradeoff-chip {
+      display: inline-flex;
+      margin-bottom: 14px;
+      padding: 7px 10px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 800;
+    }
+    .tradeoff-chip.speed { color: #065f46; background: #dcfce7; }
+    .tradeoff-chip.quality { color: #9a6700; background: #fff4d6; }
+
+    .structure-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 18px; }
+    .structure-card {
+      position: relative;
+      padding: 32px;
+      border-radius: var(--radius-md);
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .structure-number {
+      position: absolute;
+      top: 20px;
+      right: 22px;
+      color: #dce8fb;
+      font-size: 2.6rem;
+      font-weight: 900;
+      line-height: 1;
+    }
+    .structure-card h3 { margin: 18px 0 0; color: var(--navy); }
+    .structure-card p { margin: 12px 0 0; color: var(--muted); font-size: .92rem; }
+    .structure-arrow {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 28px auto;
+      color: var(--blue);
+      font-weight: 900;
+      gap: 9px;
+    }
+
+    .solution-panel {
+      display: grid;
+      grid-template-columns: .9fr 1.1fr;
+      gap: 54px;
+      padding: 54px;
+      border-radius: 30px;
+      background:
+        radial-gradient(circle at 0 0, rgba(59,130,246,.15), transparent 32%),
+        #0b1f3a;
+      color: #fff;
+      overflow: hidden;
+    }
+    .solution-copy h2 { margin: 0; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.25; letter-spacing: -0.04em; }
+    .solution-copy p { color: rgba(255,255,255,.72); }
+    .solution-points { display: grid; gap: 12px; margin-top: 24px; }
+    .solution-point { display: flex; align-items: flex-start; gap: 11px; font-weight: 700; }
+    .solution-point span {
+      margin-top: 3px;
+      flex: 0 0 auto;
+      width: 23px;
+      height: 23px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(59,130,246,.22);
+      color: #8ab7ff;
+    }
+    .flow-map {
+      align-self: center;
+      display: grid;
+      grid-template-columns: 1fr auto 1fr auto 1fr;
+      gap: 10px;
+      align-items: center;
+    }
+    .flow-node {
+      min-height: 152px;
+      padding: 20px 16px;
+      border-radius: 18px;
+      background: rgba(255,255,255,.08);
+      border: 1px solid rgba(255,255,255,.16);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      text-align: center;
+    }
+    .flow-node strong { font-size: .96rem; }
+    .flow-node small { margin-top: 7px; color: rgba(255,255,255,.62); line-height: 1.5; }
+    .flow-arrow { color: #77aaff; font-weight: 900; }
+
+    .feature-layout { display: grid; grid-template-columns: 1.03fr .97fr; gap: 48px; align-items: center; }
+    .feature-tabs { display: grid; gap: 12px; }
+    .feature-tab {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 48px 1fr auto;
+      gap: 14px;
+      align-items: center;
+      padding: 18px;
+      text-align: left;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+      color: var(--ink);
+      transition: .2s ease;
+    }
+    .feature-tab.active {
+      border-color: #9dbdf8;
+      box-shadow: 0 10px 28px rgba(37,99,235,.11);
+      background: #fbfdff;
+    }
+    .feature-tab .num {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      display: grid;
+      place-items: center;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 900;
+    }
+    .feature-tab strong { display: block; color: var(--navy); }
+    .feature-tab small { color: var(--muted); }
+    .feature-tab .chev { color: #a8b4c5; font-size: 1.35rem; }
+    .feature-preview {
+      min-height: 500px;
+      padding: 22px;
+      border-radius: 26px;
+      background: linear-gradient(145deg, #f8fbff, #edf3fb);
+      border: 1px solid #dce6f4;
+      box-shadow: var(--shadow-soft);
+    }
+    .preview-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 18px; }
+    .preview-title { color: var(--navy); font-weight: 900; }
+    .preview-badge { padding: 6px 10px; border-radius: 999px; background: #e0ecff; color: var(--blue); font-size: .73rem; font-weight: 900; }
+    .preview-content { display: grid; gap: 12px; }
+    .preview-card { padding: 18px; border-radius: 14px; background: #fff; border: 1px solid #e3eaf3; }
+    .preview-card h4 { margin: 0; color: var(--navy); }
+    .preview-card p { margin: 7px 0 0; color: var(--muted); font-size: .88rem; }
+    .impact-row { display: flex; justify-content: space-between; gap: 14px; margin-top: 13px; }
+    .impact-label { color: var(--muted); font-size: .78rem; }
+    .impact-value { color: var(--danger); font-size: .82rem; font-weight: 900; }
+    .priority-meter { display: flex; gap: 5px; margin-top: 8px; }
+    .priority-meter span { height: 6px; flex: 1; border-radius: 99px; background: #e6ebf2; }
+    .priority-meter span.on { background: var(--blue); }
+
+    .value-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
+    .value-card {
+      padding: 34px;
+      border-radius: 22px;
+      background: #fff;
+      border: 1px solid var(--line);
+      box-shadow: var(--shadow-soft);
+    }
+    .value-card .metric {
+      display: inline-flex;
+      padding: 7px 11px;
+      border-radius: 999px;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 900;
+      font-size: .8rem;
+    }
+    .value-card h3 { margin: 18px 0 0; color: var(--navy); font-size: 1.28rem; }
+    .value-card p { color: var(--muted); margin: 12px 0 0; }
+
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 16px; counter-reset: step; }
+    .step {
+      position: relative;
+      padding: 28px 24px;
+      border-radius: 18px;
+      background: #fff;
+      border: 1px solid var(--line);
+    }
+    .step::before {
+      counter-increment: step;
+      content: "0" counter(step);
+      display: inline-flex;
+      color: var(--blue);
+      font-size: .82rem;
+      font-weight: 900;
+      letter-spacing: .08em;
+      margin-bottom: 16px;
+    }
+    .step:not(:last-child)::after {
+      content: "→";
+      position: absolute;
+      right: -15px;
+      top: 50%;
+      transform: translateY(-50%);
+      z-index: 2;
+      color: #86a8dd;
+      font-weight: 900;
+      font-size: 1.35rem;
+    }
+    .step h3 { margin: 0; color: var(--navy); font-size: 1.05rem; }
+    .step p { margin: 10px 0 0; color: var(--muted); font-size: .88rem; }
+
+    .compare-wrap { overflow-x: auto; border-radius: 20px; border: 1px solid var(--line); background: #fff; }
+    .compare-table { width: 100%; min-width: 780px; border-collapse: collapse; }
+    .compare-table th,
+    .compare-table td { padding: 19px 22px; border-bottom: 1px solid #e8edf4; text-align: left; vertical-align: top; }
+    .compare-table th { background: #f7f9fc; color: var(--navy); font-size: .9rem; }
+    .compare-table th.highlight { color: #fff; background: var(--navy); }
+    .compare-table tr:last-child td { border-bottom: none; }
+    .compare-table td:first-child { font-weight: 800; color: var(--navy); width: 23%; }
+    .compare-table td:nth-child(2) { color: var(--muted); }
+    .compare-table td:nth-child(3) { color: #20304a; font-weight: 700; background: #fbfdff; }
+
+    .scope-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    .scope-card { padding: 34px; border-radius: 22px; border: 1px solid var(--line); background: #fff; }
+    .scope-card.do { border-top: 4px solid var(--blue); }
+    .scope-card.dont { border-top: 4px solid #9aa5b6; }
+    .scope-card h3 { margin: 0; color: var(--navy); }
+    .scope-list { display: grid; gap: 13px; margin-top: 20px; }
+    .scope-item { display: flex; align-items: flex-start; gap: 10px; color: #475467; }
+    .scope-item svg { flex: 0 0 auto; margin-top: 3px; }
+
+    .pilot-card {
+      display: grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 42px;
+      align-items: center;
+      padding: 54px;
+      border-radius: 30px;
+      color: #fff;
+      background: linear-gradient(135deg, #0b1f3a 0%, #173f73 100%);
+      box-shadow: 0 24px 60px rgba(11,31,58,.2);
+    }
+    .pilot-card h2 { margin: 0; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.26; }
+    .pilot-card p { color: rgba(255,255,255,.75); }
+    .pilot-list { display: grid; gap: 12px; }
+    .pilot-list div { display: flex; gap: 11px; align-items: flex-start; }
+    .pilot-list span {
+      width: 25px;
+      height: 25px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,.12);
+      color: #9bc0ff;
+      flex: 0 0 auto;
+    }
+    .pilot-card .btn-secondary { border-color: transparent; }
+
+    .faq-list { max-width: 880px; margin: 0 auto; display: grid; gap: 12px; }
+    .faq-item { border: 1px solid var(--line); border-radius: 16px; background: #fff; overflow: hidden; }
+    .faq-question {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      gap: 20px;
+      align-items: center;
+      padding: 21px 22px;
+      border: 0;
+      background: #fff;
+      color: var(--navy);
+      text-align: left;
+      font-weight: 900;
+    }
+    .faq-question span:last-child { font-size: 1.4rem; color: var(--blue); transition: transform .2s ease; }
+    .faq-answer { max-height: 0; overflow: hidden; transition: max-height .3s ease; }
+    .faq-answer-inner { padding: 0 22px 22px; color: var(--muted); }
+    .faq-item.open .faq-question span:last-child { transform: rotate(45deg); }
+
+    .contact-layout { display: grid; grid-template-columns: .86fr 1.14fr; gap: 50px; align-items: start; }
+    .contact-copy h2 { margin: 0; color: #fff; font-size: clamp(2rem, 4vw, 3.2rem); line-height: 1.25; }
+    .contact-copy p { color: rgba(255,255,255,.7); }
+    .contact-points { margin-top: 26px; display: grid; gap: 13px; }
+    .contact-points div { display: flex; gap: 10px; color: rgba(255,255,255,.88); }
+    .contact-form {
+      padding: 30px;
+      border-radius: 24px;
+      background: #fff;
+      color: var(--ink);
+      box-shadow: var(--shadow);
+    }
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .field { display: grid; gap: 7px; }
+    .field.full { grid-column: 1 / -1; }
+    .field label { color: #344054; font-size: .85rem; font-weight: 800; }
+    .required { color: var(--danger); font-size: .72rem; margin-left: 5px; }
+    .field input, .field textarea, .field select {
+      width: 100%;
+      border: 1px solid #d6dee9;
+      border-radius: 11px;
+      padding: 13px 14px;
+      color: var(--ink);
+      background: #fff;
+      outline: none;
+      transition: border-color .2s ease, box-shadow .2s ease;
+    }
+    .field textarea { min-height: 120px; resize: vertical; }
+    .field input:focus, .field textarea:focus, .field select:focus {
+      border-color: var(--blue);
+      box-shadow: 0 0 0 4px rgba(37,99,235,.1);
+    }
+    .form-note { margin: 13px 0 0; color: var(--muted); font-size: .78rem; }
+    .form-success {
+      display: none;
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      color: #075f46;
+      background: #e7f8f1;
+      font-size: .88rem;
+      font-weight: 700;
+    }
+
+    .footer { padding: 34px 0; background: #07182f; color: rgba(255,255,255,.66); }
+    .footer-inner { display: flex; align-items: center; justify-content: space-between; gap: 24px; flex-wrap: wrap; }
+    .footer .logo { color: #fff; }
+    .footer-links { display: flex; flex-wrap: wrap; gap: 18px; font-size: .82rem; }
+    .copyright { font-size: .78rem; }
+
+    .mobile-menu-btn {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      background: #fff;
+      color: var(--navy);
+    }
+
+    .reveal { opacity: 1; transform: none; }
+    .reveal.visible { opacity: 1; transform: none; }
+
+    @media (max-width: 980px) {
+      .nav-links { display: none; position: absolute; left: 20px; right: 20px; top: 70px; padding: 18px; background: #fff; border: 1px solid var(--line); border-radius: 16px; box-shadow: var(--shadow-soft); flex-direction: column; align-items: stretch; }
+      .nav-links.open { display: flex; }
+      .mobile-menu-btn { display: grid; place-items: center; }
+      .nav > .btn { display: none; }
+      .hero-grid, .problem-layout, .solution-panel, .feature-layout, .pilot-card, .contact-layout { grid-template-columns: 1fr; }
+      .hero { padding-top: 70px; }
+      .product-shell { max-width: 700px; margin: 18px auto 0; }
+      .audience-grid { grid-template-columns: repeat(2, 1fr); }
+      .structure-grid { grid-template-columns: 1fr; }
+      .value-grid { grid-template-columns: 1fr; }
+      .steps { grid-template-columns: repeat(2, 1fr); }
+      .step:nth-child(2)::after { display: none; }
+      .scope-grid { grid-template-columns: 1fr; }
+      .flow-map { grid-template-columns: 1fr; }
+      .flow-arrow { transform: rotate(90deg); text-align: center; }
+      .solution-panel { padding: 38px; }
+      .app-body { min-height: 360px; }
+    }
+
+    @media (max-width: 680px) {
+      .container { width: min(calc(100% - 28px), var(--max)); }
+      .section { padding: 82px 0; }
+      .section-head { margin-bottom: 42px; }
+      .hero { padding: 56px 0 68px; }
+      .hero h1 { font-size: clamp(2.55rem, 13vw, 4rem); }
+      .hero-copy { font-size: 1rem; }
+      .hero-actions { flex-direction: column; }
+      .hero-actions .btn { width: 100%; }
+      .audience-grid { grid-template-columns: 1fr; }
+      .tradeoff { padding: 24px; }
+      .tradeoff-grid { grid-template-columns: 1fr; gap: 84px; }
+      .tradeoff-line { left: 50%; top: 100px; bottom: 100px; }
+      .tradeoff-center { width: 74px; height: 74px; font-size: .75rem; }
+      .solution-panel, .pilot-card { padding: 30px 22px; }
+      .steps { grid-template-columns: 1fr; }
+      .step::after { display: none !important; }
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .contact-form { padding: 22px; }
+      .app-body { grid-template-columns: 90px 1fr; min-height: 325px; }
+      .sidebar { padding: 12px 8px; }
+      .side-item { font-size: .56rem; padding: 8px 7px; }
+      .dashboard { padding: 10px; }
+      .summary-row { grid-template-columns: 1fr; }
+      .mini-card:nth-child(n+2) { display: none; }
+      .risk-item { grid-template-columns: 7px 1fr; }
+      .risk-tag { display: none; }
+      .product-shell { padding: 8px; border-radius: 20px; }
+      .feature-preview { min-height: auto; }
+      .footer-inner { align-items: flex-start; flex-direction: column; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after { transition: none !important; animation: none !important; }
+      .reveal { opacity: 1; transform: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container nav">
+      <a class="logo" href="#top" aria-label="Build Ready トップへ">
+        <span class="logo-mark" aria-hidden="true"></span>
+        <span>Build Ready</span>
+      </a>
+
+      <nav class="nav-links" id="navLinks" aria-label="メインナビゲーション">
+        <a href="#problem">課題</a>
+        <a href="#features">できること</a>
+        <a href="#flow">導入イメージ</a>
+        <a href="#pilot">先行導入</a>
+        <a href="#faq">FAQ</a>
+      </nav>
+
+      <a href="#contact" class="btn btn-primary btn-sm">先行導入について相談する</a>
+      <button class="mobile-menu-btn" id="menuBtn" type="button" aria-label="メニューを開く" aria-expanded="false">☰</button>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero section">
+      <div class="container hero-grid">
+        <div class="reveal">
+          <div class="hero-badge"><span></span>用地仕入れ・不動産開発部門向け</div>
+          <h1>土地の仕入れ判断に、<br><strong>速さと確度を。</strong></h1>
+          <p class="hero-copy">
+            Build Readyは、土地の買付前に確認すべき開発リスク、未確認事項、確認先、質問内容を優先度付きで整理する、デベロッパー向けの仕入れ判断支援サービスです。
+          </p>
+          <p class="hero-benefit">判断を遅らせる調査負担と、見落としによる買付後の手戻りを減らします。</p>
+          <div class="hero-actions">
+            <a href="#contact" class="btn btn-primary">先行導入について相談する <span aria-hidden="true">→</span></a>
+            <a href="#overview" class="btn btn-secondary">サービス概要を見る</a>
+          </div>
+          <div class="hero-note">
+            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 22a10 10 0 1 0 0-20 10 10 0 0 0 0 20Z" stroke="#2563eb" stroke-width="1.8"/><path d="M12 7v5l3 2" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/></svg>
+            東海圏のデベロッパーを中心に、先行導入企業を募集しています。
+          </div>
+        </div>
+
+        <div class="product-shell reveal" aria-label="Build Ready画面イメージ">
+          <div class="browser-bar">
+            <span class="browser-dot"></span><span class="browser-dot"></span><span class="browser-dot"></span>
+            <div class="browser-address"></div>
+          </div>
+          <div class="app">
+            <div class="app-top">
+              <div>
+                <div class="app-title">日進市赤池町｜開発候補地</div>
+                <div class="app-meta">案件ID BR-2026-014　更新 2026/08/03</div>
+              </div>
+              <span class="status-pill">要追加確認</span>
+            </div>
+            <div class="app-body">
+              <aside class="sidebar">
+                <div class="side-item active">判断サマリー</div>
+                <div class="side-item">法令・条例</div>
+                <div class="side-item">道路・接道</div>
+                <div class="side-item">排水・上下水</div>
+                <div class="side-item">造成・地形</div>
+                <div class="side-item">行政確認</div>
+                <div class="side-item">協議履歴</div>
+              </aside>
+              <div class="dashboard">
+                <div class="summary-row">
+                  <div class="mini-card"><div class="mini-label">重要確認事項</div><div class="mini-value">6件</div></div>
+                  <div class="mini-card"><div class="mini-label">未確認</div><div class="mini-value">3件</div></div>
+                  <div class="mini-card"><div class="mini-label">優先対応</div><div class="mini-value">高</div></div>
+                </div>
+                <div class="risk-list">
+                  <div class="risk-item">
+                    <span class="risk-dot red"></span>
+                    <div><div class="risk-name">雨水排水先・放流条件</div><div class="risk-desc">排水先と管理者協議の可否が未確認。造成計画・事業収支へ影響。</div></div>
+                    <span class="risk-tag">最優先</span>
+                  </div>
+                  <div class="risk-item">
+                    <span class="risk-dot orange"></span>
+                    <div><div class="risk-name">道路後退・乗入れ条件</div><div class="risk-desc">道路管理者への構造確認が必要。区画数・有効宅地面積に影響。</div></div>
+                    <span class="risk-tag">要確認</span>
+                  </div>
+                  <div class="risk-item">
+                    <span class="risk-dot green"></span>
+                    <div><div class="risk-name">都市計画区域・用途地域</div><div class="risk-desc">公開情報で確認済み。現時点で重大な制約は検出されていません。</div></div>
+                    <span class="risk-tag">確認済</span>
+                  </div>
+                </div>
+                <div class="question-box">
+                  <b>行政への確認案</b>
+                  <p>「対象地から既設水路への雨水放流は可能か。必要な協議、流量計算、施設整備条件を確認したい」</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="trustbar">
+      <div class="container trustbar-inner">
+        <div class="trust-item"><span class="trust-icon">✓</span>買付前の確認を優先順位化</div>
+        <div class="trust-item"><span class="trust-icon">✓</span>未確認事項を可視化</div>
+        <div class="trust-item"><span class="trust-icon">✓</span>確認先・質問内容まで整理</div>
+        <div class="trust-item"><span class="trust-icon">✓</span>判断根拠を組織知として蓄積</div>
+      </div>
+    </div>
+
+    <section class="section" id="audience">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">For development teams</div>
+          <h2 class="section-title">こんな用地仕入れ・開発部門へ</h2>
+          <p class="section-lead">案件数が増えるほど、調査負担と判断品質のばらつきは大きくなります。Build Readyは、土地を継続的に取得・開発する組織の初期判断を支援します。</p>
+        </div>
+        <div class="audience-grid">
+          <article class="audience-card reveal">
+            <div class="icon-box">⌕</div>
+            <h3>用地仕入れ担当者</h3>
+            <p>調査に時間がかかり、検討すべき案件に十分な時間を割けていない。</p>
+          </article>
+          <article class="audience-card reveal">
+            <div class="icon-box">⌂</div>
+            <h3>開発担当者</h3>
+            <p>買付後に重要条件が判明し、計画変更や行政協議の手戻りが起きている。</p>
+          </article>
+          <article class="audience-card reveal">
+            <div class="icon-box">≡</div>
+            <h3>部門責任者</h3>
+            <p>担当者ごとに調査項目や判断基準が異なり、属人化を解消できていない。</p>
+          </article>
+          <article class="audience-card reveal">
+            <div class="icon-box">↗</div>
+            <h3>経営者・役員</h3>
+            <p>買い負けを減らしながら、確認不足による追加費用や遅延も抑えたい。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="problem">
+      <div class="container problem-layout">
+        <div class="problem-copy reveal">
+          <div class="eyebrow">The core problem</div>
+          <h2>早く買わなければ取られる。<br>しかし、確認を省くほど<br>買付後のリスクは増える。</h2>
+          <p>用地仕入れでは、意思決定の速さと確認精度が常にトレードオフになります。すべてを調べていては競合に遅れ、急いで買えば計画変更・追加費用・遅延が発生する。この構造自体が、現場の負担と経営リスクを生んでいます。</p>
+        </div>
+        <div class="tradeoff reveal">
+          <div class="tradeoff-line"></div>
+          <div class="tradeoff-center">仕入れ<br>判断</div>
+          <div class="tradeoff-grid">
+            <div class="tradeoff-side">
+              <span class="tradeoff-chip speed">意思決定を急ぐ</span>
+              <h3>スピード優先</h3>
+              <p>確認不足による<br>買付後の手戻り</p>
+            </div>
+            <div class="tradeoff-side">
+              <span class="tradeoff-chip quality">確認を深める</span>
+              <h3>精度優先</h3>
+              <p>調査長期化による<br>買い負け・機会損失</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Why current methods fail</div>
+          <h2 class="section-title">問題は、情報がないことだけではありません</h2>
+          <p class="section-lead">公開情報、行政確認、現地情報、社内資料が分散し、「何を先に確認すべきか」「未確認が判断へどう影響するか」が整理されていないことが本質です。</p>
+        </div>
+        <div class="structure-grid">
+          <article class="structure-card reveal">
+            <span class="structure-number">01</span>
+            <div class="icon-box">◫</div>
+            <h3>情報が分散している</h3>
+            <p>Web、地図、条例、メール、過去資料、担当者メモに情報が散在し、案件ごとに探し直している。</p>
+          </article>
+          <article class="structure-card reveal">
+            <span class="structure-number">02</span>
+            <div class="icon-box">?</div>
+            <h3>重要度が判断できない</h3>
+            <p>多数の確認項目のうち、どれが買付可否・区画数・収支・工程に直結するかが見えにくい。</p>
+          </article>
+          <article class="structure-card reveal">
+            <span class="structure-number">03</span>
+            <div class="icon-box">⌁</div>
+            <h3>経験が蓄積されない</h3>
+            <p>行政回答や撤退理由が個人のメールや記憶に残り、次の案件・次の担当者へ十分に引き継がれない。</p>
+          </article>
+        </div>
+        <div class="structure-arrow reveal">分散した情報を、判断に使える形へ <span>↓</span></div>
+      </div>
+    </section>
+
+    <section class="section" id="overview">
+      <div class="container">
+        <div class="solution-panel reveal">
+          <div class="solution-copy">
+            <div class="eyebrow" style="color:#7daeff">Build Ready</div>
+            <h2>調査結果を並べるのではなく、<br>買付判断の論点として整理する。</h2>
+            <p>土地情報を入力すると、確認すべき論点を抽出し、買付判断への影響、優先度、確認先、行政への質問案まで一つの画面に整理します。</p>
+            <div class="solution-points">
+              <div class="solution-point"><span>✓</span>買付判断への影響が大きい項目から提示</div>
+              <div class="solution-point"><span>✓</span>確認済み・未確認・要追加確認を明確化</div>
+              <div class="solution-point"><span>✓</span>確認先と質問内容まで具体化</div>
+              <div class="solution-point"><span>✓</span>行政回答・判断理由・過去履歴を蓄積</div>
+            </div>
+          </div>
+          <div class="flow-map" aria-label="サービス処理フロー">
+            <div class="flow-node"><strong>土地情報</strong><small>所在地・地番<br>用途・規模<br>検討条件</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><strong>判断論点を整理</strong><small>法令・道路<br>排水・造成<br>行政運用</small></div>
+            <div class="flow-arrow">→</div>
+            <div class="flow-node"><strong>確認行動へ接続</strong><small>優先度<br>確認先<br>質問案</small></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="features">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Product output</div>
+          <h2 class="section-title">買付判断に必要な情報を、一画面に</h2>
+          <p class="section-lead">機能を増やすのではなく、担当者が「次に何を確認し、判断にどう反映するか」を迷わない画面設計を重視します。</p>
+        </div>
+        <div class="feature-layout">
+          <div class="feature-tabs reveal" role="tablist" aria-label="機能一覧">
+            <button class="feature-tab active" data-feature="priority" type="button">
+              <span class="num">01</span><span><strong>確認事項の優先順位</strong><small>買付判断への影響が大きい順に整理</small></span><span class="chev">›</span>
+            </button>
+            <button class="feature-tab" data-feature="impact" type="button">
+              <span class="num">02</span><span><strong>買付判断への影響</strong><small>収支・区画数・工程への影響を明示</small></span><span class="chev">›</span>
+            </button>
+            <button class="feature-tab" data-feature="question" type="button">
+              <span class="num">03</span><span><strong>確認先・質問案</strong><small>誰に何を確認するかまで具体化</small></span><span class="chev">›</span>
+            </button>
+            <button class="feature-tab" data-feature="history" type="button">
+              <span class="num">04</span><span><strong>回答・判断履歴</strong><small>属人的な知見を案件横断で蓄積</small></span><span class="chev">›</span>
+            </button>
+          </div>
+
+          <div class="feature-preview reveal" id="featurePreview" aria-live="polite">
+            <div class="preview-top"><div class="preview-title">重要確認事項</div><span class="preview-badge">優先度順</span></div>
+            <div class="preview-content">
+              <div class="preview-card">
+                <h4>雨水排水先・放流条件</h4>
+                <p>放流先の有無と管理者協議が未確認。造成計画の成立性へ直接影響します。</p>
+                <div class="impact-row"><span class="impact-label">優先度</span><span class="impact-value">最優先</span></div>
+                <div class="priority-meter"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span></div>
+              </div>
+              <div class="preview-card">
+                <h4>接道・道路後退・乗入れ条件</h4>
+                <p>有効宅地面積、区画割、造成費に影響。道路管理者への確認が必要です。</p>
+                <div class="impact-row"><span class="impact-label">優先度</span><span class="impact-value" style="color:#dc8c00">高</span></div>
+                <div class="priority-meter"><span class="on"></span><span class="on"></span><span class="on"></span><span class="on"></span><span></span></div>
+              </div>
+              <div class="preview-card">
+                <h4>盛土規制・擁壁条件</h4>
+                <p>許可要否、技術基準、既設擁壁の扱いを確認。工程・造成費への影響を整理します。</p>
+                <div class="impact-row"><span class="impact-label">優先度</span><span class="impact-value" style="color:#2563eb">中</span></div>
+                <div class="priority-meter"><span class="on"></span><span class="on"></span><span class="on"></span><span></span><span></span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Business impact</div>
+          <h2 class="section-title">導入後に変わる3つのこと</h2>
+        </div>
+        <div class="value-grid">
+          <article class="value-card reveal">
+            <span class="metric">判断スピード</span>
+            <h3>優先度の高い論点から確認できる</h3>
+            <p>すべてを同じ深さで調べるのではなく、買付判断への影響が大きい項目から確認し、初期判断を前へ進めます。</p>
+          </article>
+          <article class="value-card reveal">
+            <span class="metric">手戻り削減</span>
+            <h3>買付後に発覚する重要条件を減らす</h3>
+            <p>追加費用、計画変更、協議長期化につながる未確認事項を買付前に可視化し、判断材料として扱えるようにします。</p>
+          </article>
+          <article class="value-card reveal">
+            <span class="metric">標準化・組織知</span>
+            <h3>ベテランの経験を組織へ残す</h3>
+            <p>確認観点、行政回答、撤退理由、判断根拠を案件ごとに記録し、担当者が変わっても再利用できる状態をつくります。</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="flow">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Usage flow</div>
+          <h2 class="section-title">現場の業務フローに沿って使える</h2>
+          <p class="section-lead">既存業務をすべて置き換えるのではなく、案件受領から買付判断、買付後の協議へつながる情報基盤として利用します。</p>
+        </div>
+        <div class="steps">
+          <article class="step reveal"><h3>案件情報を登録</h3><p>所在地、地番、用途、想定規模、案件資料などを登録します。</p></article>
+          <article class="step reveal"><h3>確認論点を抽出</h3><p>対象案件に応じて、法令・道路・排水・造成等の確認事項を整理します。</p></article>
+          <article class="step reveal"><h3>重要項目を確認</h3><p>優先度、確認先、質問案を参考に担当課・関係者へ確認します。</p></article>
+          <article class="step reveal"><h3>判断・履歴を共有</h3><p>行政回答、判断理由、保留事項を記録し、社内稟議や次工程へ接続します。</p></article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Before / After</div>
+          <h2 class="section-title">調査業務を、判断業務へ変える</h2>
+        </div>
+        <div class="compare-wrap reveal">
+          <table class="compare-table">
+            <thead>
+              <tr><th>比較項目</th><th>従来の進め方</th><th class="highlight">Build Ready導入後</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>確認項目</td><td>担当者が過去資料やチェックリストを探し、案件ごとに作成</td><td>案件特性に応じた論点を優先度付きで整理</td></tr>
+              <tr><td>未確認事項</td><td>メール・メモ・口頭で分散し、全体像を把握しにくい</td><td>確認済み・未確認・要追加確認を一覧化</td></tr>
+              <tr><td>行政確認</td><td>担当課や質問内容を個人の経験から判断</td><td>確認先と質問案を具体的に提示</td></tr>
+              <tr><td>判断根拠</td><td>最終結論だけが残り、経緯や撤退理由が再利用されない</td><td>回答・判断理由・却下理由を案件履歴として蓄積</td></tr>
+              <tr><td>組織運用</td><td>ベテランや特定担当者へ集中</td><td>確認プロセスを標準化し、レビューしやすくする</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">Positioning</div>
+          <h2 class="section-title">既存システムを置き換えるのではなく、<br>判断の空白を埋める</h2>
+          <p class="section-lead">物件管理、地図、ボリュームチェック、申請管理とは役割が異なります。Build Readyは、複数の情報を「買うか、見送るか」の判断へつなぐ前工程を担います。</p>
+        </div>
+        <div class="scope-grid">
+          <article class="scope-card do reveal">
+            <h3>Build Readyが支援すること</h3>
+            <div class="scope-list">
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>買付前の確認事項・優先度の整理</div>
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>未確認事項と買付判断への影響の可視化</div>
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>行政・関係者への確認先と質問案の整理</div>
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="m5 12 4 4L19 6" stroke="#2563eb" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>回答・協議履歴・判断理由の蓄積</div>
+            </div>
+          </article>
+          <article class="scope-card dont reveal">
+            <h3>Build Readyが代替しないこと</h3>
+            <div class="scope-list">
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7 7 17" stroke="#98a2b3" stroke-width="2" stroke-linecap="round"/></svg>行政・専門家による正式判断や許認可</div>
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7 7 17" stroke="#98a2b3" stroke-width="2" stroke-linecap="round"/></svg>測量、設計、地盤調査などの専門業務</div>
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7 7 17" stroke="#98a2b3" stroke-width="2" stroke-linecap="round"/></svg>法的・技術的な適法性の保証</div>
+              <div class="scope-item"><svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 7l10 10M17 7 7 17" stroke="#98a2b3" stroke-width="2" stroke-linecap="round"/></svg>物件情報管理や営業管理システム全体</div>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="pilot">
+      <div class="container">
+        <div class="pilot-card reveal">
+          <div>
+            <div class="eyebrow" style="color:#88b3ff">Pilot program</div>
+            <h2>東海圏のデベロッパーと、<br>実務に即した先行導入を進めています。</h2>
+            <p>完成済みの汎用ツールを押し込むのではなく、実際の仕入れ判断フロー、確認項目、社内稟議、行政協議に合わせて検証・改善します。</p>
+            <a href="#contact" class="btn btn-secondary" style="margin-top:14px">先行導入について相談する</a>
+          </div>
+          <div class="pilot-list">
+            <div><span>1</span><p><strong>現状ヒアリング</strong><br>案件の受領から買付判断までの業務とボトルネックを整理</p></div>
+            <div><span>2</span><p><strong>実案件での検証</strong><br>確認項目、優先順位、画面、出力内容を実務で評価</p></div>
+            <div><span>3</span><p><strong>改善・標準化</strong><br>社内ルールや過去知見を反映し、再現可能な運用へ</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section alt" id="faq">
+      <div class="container">
+        <div class="section-head reveal">
+          <div class="eyebrow">FAQ</div>
+          <h2 class="section-title">よくあるご質問</h2>
+        </div>
+        <div class="faq-list">
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button"><span>AIが土地の開発可否を自動判定するサービスですか？</span><span>＋</span></button>
+            <div class="faq-answer"><div class="faq-answer-inner">いいえ。Build Readyは、確認すべき論点と未確認事項を整理し、担当者の判断を支援するサービスです。行政や専門家による正式判断を代替するものではありません。</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button"><span>既存の物件管理システムと併用できますか？</span><span>＋</span></button>
+            <div class="faq-answer"><div class="faq-answer-inner">併用を前提に設計しています。物件情報の保管や営業管理ではなく、買付前の確認論点、判断根拠、行政確認を整理する役割を担います。</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button"><span>どの地域・自治体に対応していますか？</span><span>＋</span></button>
+            <div class="faq-answer"><div class="faq-answer-inner">初期は東海圏を中心に、実案件と実務者の知見を反映しながら対応範囲を広げています。対象地域や用途については個別に確認します。</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button"><span>先行導入では何を行いますか？</span><span>＋</span></button>
+            <div class="faq-answer"><div class="faq-answer-inner">現在の業務フローをヒアリングし、実案件で確認項目・優先順位・画面・出力内容を検証します。導入企業の実務に合わせて改善することを重視します。</div></div>
+          </div>
+          <div class="faq-item reveal">
+            <button class="faq-question" type="button"><span>料金は決まっていますか？</span><span>＋</span></button>
+            <div class="faq-answer"><div class="faq-answer-inner">先行導入の範囲、対象案件数、必要なカスタマイズによって異なります。現状の課題と検証内容を伺ったうえで個別にご案内します。</div></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section dark" id="contact">
+      <div class="container contact-layout">
+        <div class="contact-copy reveal">
+          <div class="eyebrow" style="color:#81adff">Contact</div>
+          <h2>買付前の調査・判断業務について、まずはお聞かせください。</h2>
+          <p>現行フロー、属人化している確認、買付後の手戻り事例などを伺い、Build Readyで検証すべき範囲を整理します。</p>
+          <div class="contact-points">
+            <div><span>✓</span>サービスの概要説明</div>
+            <div><span>✓</span>現状業務と課題のヒアリング</div>
+            <div><span>✓</span>先行導入・実証方法の相談</div>
+          </div>
+        </div>
+
+        <form class="contact-form reveal" id="contactForm" novalidate>
+          <div class="form-grid">
+            <div class="field">
+              <label for="company">会社名<span class="required">必須</span></label>
+              <input id="company" name="company" type="text" autocomplete="organization" required />
+            </div>
+            <div class="field">
+              <label for="name">お名前<span class="required">必須</span></label>
+              <input id="name" name="name" type="text" autocomplete="name" required />
+            </div>
+            <div class="field">
+              <label for="email">メールアドレス<span class="required">必須</span></label>
+              <input id="email" name="email" type="email" autocomplete="email" required />
+            </div>
+            <div class="field">
+              <label for="department">部署・役職</label>
+              <input id="department" name="department" type="text" autocomplete="organization-title" />
+            </div>
+            <div class="field full">
+              <label for="purpose">ご相談内容<span class="required">必須</span></label>
+              <select id="purpose" name="purpose" required>
+                <option value="">選択してください</option>
+                <option>先行導入について相談したい</option>
+                <option>サービスの詳細を知りたい</option>
+                <option>実案件で検証したい</option>
+                <option>協業・連携について相談したい</option>
+                <option>その他</option>
+              </select>
+            </div>
+            <div class="field full">
+              <label for="message">現在の課題・ご質問</label>
+              <textarea id="message" name="message" placeholder="例：買付前の役所調査が担当者ごとに異なり、買付後に排水条件や造成条件が判明することがあります。"></textarea>
+            </div>
+          </div>
+          <button class="btn btn-primary" type="submit" style="width:100%;margin-top:20px">相談内容を送信する</button>
+          <p class="form-note">このHTMLは静的デモです。公開時はFormspree、HubSpot、Googleフォーム、独自APIなどの送信先を設定してください。</p>
+          <div class="form-success" id="formSuccess">入力内容を確認しました。公開時に送信先を接続すると、実際のお問い合わせフォームとして利用できます。</div>
+        </form>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <div class="container footer-inner">
+      <a class="logo" href="#top"><span class="logo-mark"></span><span>Build Ready</span></a>
+      <div class="footer-links">
+        <a href="#">運営者情報</a>
+        <a href="#">プライバシーポリシー</a>
+        <a href="#contact">お問い合わせ</a>
+      </div>
+      <div class="copyright">© 2026 Build Ready. All Rights Reserved.</div>
+    </div>
+  </footer>
+
+  <script>
+    const menuBtn = document.getElementById('menuBtn');
+    const navLinks = document.getElementById('navLinks');
+    menuBtn.addEventListener('click', () => {
+      const open = navLinks.classList.toggle('open');
+      menuBtn.setAttribute('aria-expanded', String(open));
+      menuBtn.textContent = open ? '×' : '☰';
+    });
+    navLinks.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      navLinks.classList.remove('open');
+      menuBtn.setAttribute('aria-expanded', 'false');
+      menuBtn.textContent = '☰';
+    }));
+
+    const featureData = {
+      priority: {
+        title: '重要確認事項', badge: '優先度順', cards: [
+          ['雨水排水先・放流条件', '放流先の有無と管理者協議が未確認。造成計画の成立性へ直接影響します。', '最優先', 5],
+          ['接道・道路後退・乗入れ条件', '有効宅地面積、区画割、造成費に影響。道路管理者への確認が必要です。', '高', 4],
+          ['盛土規制・擁壁条件', '許可要否、技術基準、既設擁壁の扱いを確認。工程・造成費への影響を整理します。', '中', 3]
+        ]
+      },
+      impact: {
+        title: '買付判断への影響', badge: '影響別', cards: [
+          ['事業収支への影響', '排水施設や擁壁の追加整備により、造成費が増加する可能性があります。', '追加費用', 5],
+          ['計画への影響', '道路後退や乗入れ位置により、区画数・建物配置が変わる可能性があります。', '区画変更', 4],
+          ['工程への影響', '行政協議や許可手続きが必要となり、着工時期が遅れる可能性があります。', '工程遅延', 4]
+        ]
+      },
+      question: {
+        title: '確認先・質問案', badge: '行動へ接続', cards: [
+          ['道路管理担当課', '対象地の乗入れ位置・幅員・構造に関する条件と、必要な申請・協議を確認する。', '確認先', 5],
+          ['河川・排水担当課', '雨水放流先の可否、流量計算、調整池・排水施設の整備条件を確認する。', '質問案', 5],
+          ['開発指導担当課', '都市計画法上の許可要否、事前協議の流れ、標準処理期間を確認する。', '手続き', 4]
+        ]
+      },
+      history: {
+        title: '回答・判断履歴', badge: '組織知', cards: [
+          ['行政回答を保存', '回答日、担当課、担当者、回答内容、関連資料を案件単位で記録します。', '回答履歴', 5],
+          ['判断理由を残す', '買付・保留・見送りの結論だけでなく、その理由と前提条件を保存します。', '判断根拠', 4],
+          ['次案件へ再利用', '同一自治体・類似条件の案件で過去の論点と回答を参照できます。', '再利用', 4]
+        ]
+      }
+    };
+
+    function renderFeature(key) {
+      const data = featureData[key];
+      const preview = document.getElementById('featurePreview');
+      const colors = { '最優先':'#d92d20', '高':'#dc8c00', '中':'#2563eb', '追加費用':'#d92d20', '区画変更':'#dc8c00', '工程遅延':'#dc8c00', '確認先':'#2563eb', '質問案':'#2563eb', '手続き':'#2563eb', '回答履歴':'#2563eb', '判断根拠':'#2563eb', '再利用':'#0f9f6e' };
+      preview.innerHTML = `
+        <div class="preview-top"><div class="preview-title">${data.title}</div><span class="preview-badge">${data.badge}</span></div>
+        <div class="preview-content">
+          ${data.cards.map(card => `
+            <div class="preview-card">
+              <h4>${card[0]}</h4>
+              <p>${card[1]}</p>
+              <div class="impact-row"><span class="impact-label">${key === 'priority' ? '優先度' : '分類'}</span><span class="impact-value" style="color:${colors[card[2]] || '#2563eb'}">${card[2]}</span></div>
+              <div class="priority-meter">${[1,2,3,4,5].map(n => `<span class="${n <= card[3] ? 'on' : ''}"></span>`).join('')}</div>
+            </div>`).join('')}
+        </div>`;
+    }
+
+    document.querySelectorAll('.feature-tab').forEach(tab => {
+      tab.addEventListener('click', () => {
+        document.querySelectorAll('.feature-tab').forEach(t => t.classList.remove('active'));
+        tab.classList.add('active');
+        renderFeature(tab.dataset.feature);
+      });
+    });
+
+    document.querySelectorAll('.faq-question').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const item = btn.parentElement;
+        const answer = item.querySelector('.faq-answer');
+        const isOpen = item.classList.toggle('open');
+        answer.style.maxHeight = isOpen ? answer.scrollHeight + 'px' : '0px';
+      });
+    });
+
+    const observer = new IntersectionObserver(entries => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+          observer.unobserve(entry.target);
+        }
+      });
+    }, { threshold: 0.12 });
+    document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+    const contactForm = document.getElementById('contactForm');
+    contactForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (!contactForm.checkValidity()) {
+        contactForm.reportValidity();
+        return;
+      }
+      document.getElementById('formSuccess').style.display = 'block';
+    });
+  </script>
+</body>
+</html>
